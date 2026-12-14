@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Briefcase, GraduationCap, CheckCircle2, ArrowRight, ShieldCheck, Sparkles, Phone, Mail, User, MapPin } from 'lucide-react';
 import { AdvisorApplicationFormData } from '../types';
+import { sendFormSubmitEmail } from '../utils/formSubmit';
 
 interface RecruitmentModalProps {
   isOpen: boolean;
@@ -26,18 +27,23 @@ export const RecruitmentModal: React.FC<RecruitmentModalProps> = ({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setSubmitError('');
+    try {
+      await sendFormSubmitEmail('New career application', { formType: 'Recruitment application', ...formData });
       setIsSuccess(true);
       onSubmitted(formData);
-    }, 600);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to send your application. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -235,6 +241,7 @@ export const RecruitmentModal: React.FC<RecruitmentModalProps> = ({
                 />
               </div>
 
+              {submitError && <p role="alert" className="text-xs text-red-600 text-center">{submitError} Please try again or contact Malik directly.</p>}
               {/* Submit CTA */}
               <div className="pt-2">
                 <button

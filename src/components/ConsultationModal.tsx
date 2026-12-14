@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Calendar, Clock, Video, Phone, MapPin, CheckCircle2, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { ConsultationFormData } from '../types';
+import { sendFormSubmitEmail } from '../utils/formSubmit';
 
 interface ConsultationModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   if (!isOpen) return null;
 
@@ -55,15 +57,19 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
     'Financial & RESP Education Planning',
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setSubmitError('');
+    try {
+      await sendFormSubmitEmail('New consultation booking request', { formType: 'Consultation booking', ...formData });
       setIsSuccess(true);
       onBooked(formData);
-    }, 600);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to send your request. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -273,6 +279,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 </div>
               </div>
 
+              {submitError && <p role="alert" className="text-xs text-red-600 text-center">{submitError} Please try again or contact Malik directly.</p>}
               {/* Submit CTA */}
               <div className="pt-2">
                 <button

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, ShieldCheck, CheckCircle2, ArrowRight, Sparkles } from 'lucide-react';
 import { SERVICES_DATA } from '../data/content';
 import { QuoteFormData } from '../types';
+import { sendFormSubmitEmail } from '../utils/formSubmit';
 
 interface QuoteModalProps {
   isOpen: boolean;
@@ -31,6 +32,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const formScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,14 +52,19 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setSubmitError('');
+    try {
+      await sendFormSubmitEmail('New insurance quote request', { formType: 'Full insurance quote', ...formData });
       setIsSuccess(true);
       onSubmitted(formData);
-    }, 700);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to send your request. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -189,6 +196,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                   <textarea rows={2} placeholder="Optional details (e.g. mortgage balance, existing conditions, super visa requirements)..." value={formData.notes} onChange={e => setFormData({ ...formData, notes: e.target.value })} className="w-full min-w-0 px-3 py-2 text-xs rounded-lg border border-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-[#C9A227] focus:outline-none resize-none" />
                 </div>
 
+                {submitError && <p role="alert" className="text-xs text-red-600 text-center">{submitError} Please try again or contact Malik directly.</p>}
                 <div className="pt-1 pb-2">
                   <button type="submit" disabled={isSubmitting} className="w-full min-h-11 py-3.5 px-6 bg-[#C9A227] hover:bg-[#D9B84A] text-[#0F2A47] font-bold rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:shadow-lg">
                     <span className="break-words text-center">{isSubmitting ? 'Comparing Carrier Rates...' : 'Generate My Personalized Quotes'}</span>
