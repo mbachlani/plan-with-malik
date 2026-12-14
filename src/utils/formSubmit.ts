@@ -5,7 +5,6 @@ export async function sendFormSubmitEmail(subject: string, fields: Record<string
     ...Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value == null ? '' : String(value)])),
     _subject: subject,
     _template: 'table',
-    _captcha: 'true',
   };
 
   const response = await fetch(FORMSUBMIT_ENDPOINT, {
