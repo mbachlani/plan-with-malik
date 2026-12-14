@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ShieldCheck, Sliders, HeartHandshake, Calendar, ArrowRight, CheckCircle2, Star, Sparkles, Building2, UserCheck, Shield } from 'lucide-react';
 import { HERO_DATA, SERVICES_DATA } from '../data/content';
 import { QuoteFormData } from '../types';
+import { sendFormSubmitEmail } from '../utils/formSubmit';
 
 interface HeroProps {
   onOpenQuoteModal: (serviceId?: string, prefill?: Partial<QuoteFormData>) => void;
@@ -25,8 +26,9 @@ export const Hero: React.FC<HeroProps> = ({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  const handleHeroFormSubmit = (e: React.FormEvent) => {
+  const handleHeroFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.fullName || (!formData.email && !formData.phone)) {
       onOpenQuoteModal(formData.insuranceType, formData);
@@ -34,11 +36,16 @@ export const Hero: React.FC<HeroProps> = ({
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setSubmitError('');
+    try {
+      await sendFormSubmitEmail('New quick quote request', { formType: 'Quick quote', ...formData });
       setSubmittedSuccess(true);
       onSubmittedQuote(formData);
-    }, 600);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to send your request. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -121,6 +128,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               ) : (
                 <form onSubmit={handleHeroFormSubmit} className="space-y-3.5">
+                  {submitError && <p role="alert" className="text-xs text-red-200 text-center">{submitError} Please try again.</p>}
                   <div className="flex items-center justify-between pb-2 border-b border-white/10">
                     <div>
                       <h3 className="text-sm sm:text-base font-bold font-serif text-white flex items-center gap-2">
