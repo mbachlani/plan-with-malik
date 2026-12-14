@@ -185,9 +185,9 @@ export const Hero: React.FC<HeroProps> = ({
                         onChange={(e) => {
                           const val = e.target.value;
                           if (val.includes('@')) {
-                            setFormData({ ...formData, email: val });
+                            setFormData({ ...formData, email: val, phone: '' });
                           } else {
-                            setFormData({ ...formData, phone: val, email: val });
+                            setFormData({ ...formData, phone: val, email: '' });
                           }
                         }}
                         className="w-full px-3 py-2 text-xs rounded-lg bg-white/10 border border-white/20 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C9A227] focus:border-transparent transition-all"
