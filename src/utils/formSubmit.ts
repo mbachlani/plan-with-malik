@@ -1,4 +1,4 @@
-export const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/planwithmalik@gmail.com';
+export const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/malik.bachlani@gmail.com';
 
 export async function sendFormSubmitEmail(subject: string, fields: Record<string, unknown>) {
   const payload = {
